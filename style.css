@@ -1,0 +1,711 @@
+/* 색: 벽, 글자, 흐린 글자, 선, 강조, 신호등, 바닥 */
+:root { --green: #1F9D55; --amber: #E0A100; --red: #D64545; --font: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; } /* 글꼴 하나 */
+/* 내려받아 둔 Pretendard 가변 글꼴 (SIL OFL, fonts/LICENSE.txt) */
+@font-face { font-family: "Pretendard Variable"; font-weight: 45 920; font-style: normal; font-display: swap; src: url("fonts/PretendardVariable.woff2") format("woff2-variations"); }
+/* 숫자 폭을 일정하게 */
+* { font-variant-numeric: tabular-nums; }
+/* 크기 계산에 테두리 포함 */
+* { box-sizing: border-box; }
+/* 밝은 바탕, 글꼴 하나, 세로로 쌓기 */
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--wall); color: var(--ink); font-family: var(--font); font-weight: 400; font-size: var(--fs-body); line-height: 1.5; }
+/* hidden은 반드시 숨김 */
+[hidden] { display: none !important; }
+/* 버튼은 글꼴을 물려받음 */
+button { font-family: inherit; color: inherit; cursor: pointer; }
+/* 키보드로 고른 대상 표시 */
+button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* 맨 위 띠 */
+.topbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s2) var(--s5); min-height: 56px; background: var(--card); border-bottom: 1px solid var(--line); }
+/* 박물관 이름 */
+.brand { font-weight: 700; font-size: var(--fs-lead); }
+/* 범례는 오른쪽 */
+.legend { margin-left: auto; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); font-size: var(--fs-cap); color: var(--muted); }
+/* 글자 버튼 */
+.textbtn { background: none; border: 0; padding: var(--s2) 0; font-size: var(--fs-cap); }
+/* 켜진 토글 */
+.textbtn[aria-pressed="true"] { color: var(--gold-text); font-weight: 700; }
+/* 상태 점 10px */
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--s2); flex: none; }
+/* 초록 */
+.dot.green { background: var(--green); }
+/* 주황 */
+.dot.amber { background: var(--amber); }
+/* 빨강 */
+.dot.red { background: var(--red); }
+/* 점과 글자 한 줄 */
+.status { display: inline-flex; align-items: center; font-size: var(--fs-cap); }
+/* 파란 버튼 */
+.btn { background: var(--card); color: var(--ink); border: 1px solid var(--gold); padding: 14px var(--s6); font-size: var(--fs-body); font-weight: 700; } /* 금색 선 버튼 */
+.btn:hover { background: var(--gold); color: var(--card); } /* 올리면 금색 채움 */
+/* 보조 버튼 */
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); padding: var(--s2) var(--s4); font-size: var(--fs-cap); }
+/* 다시 재생·토글 여백 */
+.btn.replay, .btn.toggle { margin-top: var(--s2); }
+/* 화면은 남는 높이를 채움 */
+.screen { flex: 1 0 auto; }
+/* 시작 화면: 박물관 정면 */
+.entry { display: flex; flex-direction: column; align-items: center; overflow: hidden; background: var(--wall); }
+.facade-wrap { width: 100%; max-width: 1200px; overflow: visible; } /* 그림 칸 */
+#facade { display: block; width: 100%; height: auto; max-height: calc(100vh - 230px); transform-origin: 50% 68%; } /* 문을 중심으로 확대 */
+.sign-text { font: 700 var(--fs-display) var(--font); fill: var(--ink); } /* 간판 글 */
+.subtitle { margin: var(--s3) var(--s4); font: 18px var(--font); color: var(--muted); text-align: center; position: relative; } /* 부제 */
+#enter-btn { position: relative; } /* 문 앞 버튼 */
+.kicker { margin: var(--s2) var(--s4); font-size: var(--fs-cap); color: var(--muted); text-align: center; } /* 작은 안내 */
+.leg { transform-box: fill-box; transform-origin: top center; } /* 다리 윗부분을 축으로 */
+.walking .leg.a { animation: swing .4s ease-in-out infinite alternate; } /* 한쪽 다리 */
+.walking .leg.b { animation: swing .4s ease-in-out infinite alternate-reverse; } /* 다른 다리 */
+@keyframes swing { from { transform: rotate(22deg); } to { transform: rotate(-22deg); } } /* 다리 흔들기 */
+.entry.playing .subtitle, .entry.playing .kicker, .entry.playing #enter-btn { visibility: hidden; } /* 연출 중 숨김 */
+.facade-wrap { position: relative; } .entry.playing .facade-wrap { z-index: 2; } /* 그림이 위로 */
+.fade { position: fixed; inset: 0; z-index: 20; background: var(--card); pointer-events: none; } /* 흰 페이드 */
+/* 로비: 뒷벽과 바닥 */
+.lobby { position: relative; display: flex; flex-direction: column; min-height: max(600px, calc(100vh - 57px - 36px)); overflow: hidden; background: var(--wall); }
+.hall-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: repeating-conic-gradient(color-mix(in srgb, var(--gold) 07%, transparent) 0 25%, transparent 0 50%) 0 0 / 96px 48px, var(--marble); border-top: 1px solid var(--gold); } /* 옅은 체크 대리석 */
+.hall-scene { position: relative; flex: 1; display: flex; flex-direction: column; padding: var(--s4) var(--s5) 0; } /* 장면 */
+.lobby-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s6); } /* 요약 줄 */
+.lobby-lead { margin: 0; font: 700 var(--fs-title) var(--font); } /* 결론 */
+.counts { display: inline-flex; flex-wrap: wrap; gap: var(--s4); font-size: var(--fs-cap); font-weight: 700; } /* 개수 */
+.count { display: inline-flex; align-items: center; } /* 개수 하나 */
+.board-small { align-self: flex-start; margin-top: var(--s3); background: var(--card); border: 3px double var(--gold); padding: var(--s1) var(--s4); font: 700 var(--fs-cap) var(--font); } /* 작은 안내판 */
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); justify-content: center; gap: clamp(var(--s4), 5vw, var(--s8)); margin-top: auto; margin-bottom: calc(24vh - 90px); } /* 문 4개 */
+.door-card { display: flex; flex-direction: column; align-items: center; gap: var(--s2); padding: 0; background: none; border: 0; } /* 문 하나 */
+.door-plate { display: flex; align-items: center; justify-content: center; gap: var(--s2); width: 100%; padding: 6px var(--s1); background: var(--card); border: 1px solid var(--gold); font: 700 var(--fs-cap) var(--font); } /* 문패 */
+.door-plate .room-mark { width: 8px; height: 8px; flex: none; } /* 대표색 네모 */
+.door-frame { position: relative; display: block; width: 80%; height: clamp(180px, 34vh, 300px); border: 2px solid var(--gold); border-bottom: 0; outline: 6px solid var(--marble); perspective: 600px; } /* 문틀 */
+.door-light { position: absolute; inset: 0; background: var(--card); } /* 안쪽 빛 */
+.leaf-l, .leaf-r { position: absolute; top: 0; bottom: 0; width: 50%; background: var(--marble); border: 1px solid var(--line); box-shadow: inset 0 0 0 10px var(--marble), inset 0 0 0 11px color-mix(in srgb, var(--gold) 6%, transparent); transition: transform .6s; } /* 문짝 */
+.leaf-l { left: 0; transform-origin: left; } .leaf-r { right: 0; transform-origin: right; } /* 경첩 */
+.door-card.locked:hover .leaf-l, .door-card.locked:hover .leaf-r, .door-card.locked:focus-visible .leaf-l, .door-card.locked:focus-visible .leaf-r { transform: none; } /* 잠긴 문 */
+.lock { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); } /* 자물쇠 */
+.door-sign { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 52px; width: 90%; padding: var(--s1); background: var(--card); border: 1px solid var(--line); font-size: var(--fs-cap); } /* 아래 표지판 */
+.lobby-guest { position: absolute; left: 24px; bottom: 16px; z-index: 2; pointer-events: none; } /* 홀의 관람객 */
+.empty-panel { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3; width: min(520px, 92%); background: var(--card); border: 1px solid var(--gold); padding: var(--s3) var(--s4); display: flex; justify-content: space-between; align-items: center; gap: var(--s4); } /* 빈 방 안내 */
+.empty-panel p { margin: 0; } /* 여백 제거 */
+.sdot { margin-right: var(--s2); flex: none; } .sdot.green { fill: var(--green); } .sdot.amber { fill: var(--amber); } .sdot.red { fill: var(--red); } /* 색 점 */
+/* 크게 본 안내판 */
+.board-wrap { align-items: center; background: var(--overlay); }
+.board { width: min(560px, 100%); margin: auto; background: var(--card); border: 2px solid var(--gold); outline: 1px solid var(--gold); outline-offset: -8px; padding: var(--s6); } /* 금색 이중 테두리 */
+.board h2 { margin: 0 0 var(--s3); font: 700 var(--fs-display) var(--font); color: var(--gold-text); } /* 제목 */
+.board p { margin: var(--s2) 0; font-size: var(--fs-cap); } /* 본문 */
+.board-line { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: var(--s2); } .board-line .sdot { margin-right: 0; } /* 신호 줄 */
+.board-mission { font-weight: 700; color: var(--gold-text); } /* 미션 */
+.board .btn { margin-top: var(--s2); } /* 버튼 */
+
+/* 방: 위 제목, 가운데 무대, 아래 진행 표시를 화면 높이에 맞춤 */
+.room { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; background: var(--wall); } /* 위 띠를 뺀 남은 높이를 채움 */
+body[data-view="room"] { height: 100vh; height: 100dvh; overflow: hidden; } /* 방에서는 화면 높이에 딱 맞춤 */
+.room-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s2) var(--s4); padding: var(--s4) var(--s5) var(--s2); background: color-mix(in srgb, var(--room) 4%, var(--wall)); transition: background-color .6s; } /* 방 제목 줄 */
+.room-mark { width: 12px; height: 12px; background: var(--room); } /* 대표색 작은 네모 */
+.room-head h2 { margin: 0; font: 700 var(--fs-display) var(--font); } /* 방 이름 */
+.room-head p { margin: 0; font-size: var(--fs-lead); color: var(--muted); } /* 방 뜻 */
+.stage { position: relative; flex: 1; min-height: 0; overflow: hidden; --fh: 320px; } /* 무대 */
+.wall { position: absolute; inset: 0 0 30% 0; background: color-mix(in srgb, var(--room) 4%, var(--wall)); transition: background-color .6s; } /* 벽: 위 70% */
+.wainscot { position: absolute; left: 0; right: 0; top: 70%; bottom: 14%; background: var(--marble); border-top: 1px solid var(--gold); } /* 금색 몰딩 선 + 대리석 하단 */
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: var(--marble); border-top: 6px solid var(--line); } /* 바닥과 걸레받이 */
+.corridor { position: absolute; top: 0; bottom: 0; left: 64px; right: 64px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; outline: none; user-select: none; } /* 가로 복도 */
+.corridor::-webkit-scrollbar { display: none; } /* 스크롤 막대 숨김 */
+.track { position: relative; display: flex; align-items: flex-start; gap: 80px; width: max-content; height: 100%; padding-top: 40px; } /* 액자 줄: 간격 80px, 같은 눈높이 */
+.exhibit { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--s5); padding: 0; background: none; border: 0; height: 100%; justify-content: flex-start; transition: opacity .2s; } /* 액자 + 명패 */
+.art { position: relative; display: block; height: var(--fh); width: calc(var(--fh) * 1.5); border: 1.5px solid var(--ink); outline: 1px solid var(--gold); outline-offset: 3px; padding: var(--s3); background: var(--card); transition: transform .2s; } /* 가로 액자 480x320 */
+.exhibit.tall .art { width: calc(var(--fh) * .75); } /* 세로 액자 240x320 */
+.exhibit:hover .art, .exhibit:focus-visible .art { transform: translateY(-4px); } /* 올리면 4px 떠오름 */
+.pic { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: var(--marble); } /* 그림 칸 */
+.pic img { display: block; width: 100%; height: 100%; object-fit: cover; } /* 꽉 채움 */
+.pic.contain { background: var(--wall); } /* 이미지형은 연한 배경 */
+.pic.contain img { object-fit: contain; } /* 이미지형은 안 자름 */
+.play-hint { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); white-space: nowrap; background: var(--ink); color: var(--card); font-size: var(--fs-cap); padding: var(--s1) var(--s3); opacity: 0; transition: opacity .2s; } /* 재생 안내 */
+.exhibit:hover .play-hint, .exhibit:focus-visible .play-hint { opacity: 1; } /* 올리면 보임 */
+.lamp { position: absolute; left: 50%; top: -34px; transform: translateX(-50%); width: 120px; height: 24px; } /* 그림 조명 */
+.poster { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: var(--s3); background: var(--marble); font-size: var(--fs-cap); color: var(--muted); text-align: left; } /* 글자 포스터 */
+.poster strong { font: 700 var(--fs-lead) var(--font); color: var(--ink); } /* 포스터 이름 */
+.plaque { position: relative; width: 240px; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s1); padding: var(--s2) var(--s3); background: var(--card); border: 1px solid var(--line); border-top: 2px solid var(--gold); text-align: left; } /* 벽 명패 */
+.cap-name { font: 700 var(--fs-lead) var(--font); padding-left: var(--s2); border-left: 2px solid var(--room); } /* 밈 이름 (방 색 선) */
+.cap-meta { font-size: var(--fs-cap); color: var(--muted); } /* 정점과 비율 */
+.next-door { flex: none; align-self: flex-start; width: 160px; height: calc(var(--fh) + 40px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s2); background: var(--marble); border: 2px solid var(--gold); border-bottom: 0; box-shadow: inset 0 0 0 8px var(--wall), inset 0 0 0 9px var(--gold); } /* 문 모양 다음 방 */
+.next-label { font: 700 var(--fs-lead) var(--font); } /* 문 위 글 */
+.next-name { font-size: var(--fs-cap); color: var(--muted); padding: 0 var(--s3); text-align: center; } /* 다음 방 이름 */
+.nav-arrow { position: absolute; top: 35%; width: 44px; height: 44px; background: var(--card); border: 1px solid var(--gold); font-size: var(--fs-body); z-index: 3; } /* 가장자리 고정 버튼 */
+.nav-arrow.left { left: 10px; } /* 왼쪽 */
+.nav-arrow.right { right: 10px; } /* 오른쪽 */
+.nav-arrow:disabled { opacity: .3; cursor: default; } /* 끝이면 흐리게 */
+.progress { display: flex; align-items: center; gap: var(--s4); height: 40px; flex: none; padding: 0 var(--s8); font-size: var(--fs-cap); color: var(--muted); } /* 진행 표시 */
+/* 복도의 시차 층, 관람객, 강조 */
+.par { position: absolute; left: 0; right: 0; pointer-events: none; background-repeat: repeat-x; }
+.par.far { top: 6%; height: 52%; opacity: .5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='400'%3E%3Cg fill='none' stroke='%23DCD6C8' stroke-width='2'%3E%3Cpath d='M60 360V110a70 70 0 0 1 140 0V360M130 40V360M60 200H200'/%3E%3Cpath d='M380 400V40M420 400V40M368 40h64'/%3E%3C/g%3E%3C/svg%3E"); background-size: auto 100%; } /* 창문과 기둥 */
+.par.mid { top: 0; bottom: 30%; background-image: repeating-linear-gradient(90deg, transparent 0 359px, color-mix(in srgb, var(--gold) 18%, transparent) 359px 360px); background-repeat: repeat; } /* 벽 세로 몰딩 */
+.par.props { bottom: 0; height: 15%; z-index: 2; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='100'%3E%3Cg stroke='%238A6A2B' stroke-width='1.5' fill='%23FBF9F4'%3E%3Cpath d='M60 70h36l-6 28H66z'/%3E%3Cpath d='M78 70C50 55 55 30 62 25c10 12 16 25 16 45c0-30 8-45 20-52c8 20-4 42-20 52' fill='%23DDE5D6'/%3E%3Crect x='470' y='60' width='170' height='14' rx='3'/%3E%3Cpath d='M485 74v24M625 74v24'/%3E%3C/g%3E%3C/svg%3E"); background-position-y: bottom; } /* 화분과 벤치 */
+.corridor { z-index: 1; } /* 액자 층 */
+.guest { position: absolute; left: calc(50% - 45px); bottom: 2%; width: 90px; height: min(21%, 168px); z-index: 3; pointer-events: none; } /* 가운데의 관람객 */
+.guest .person { width: 100%; height: 100%; } /* 크기 */
+.floor-text { position: absolute; left: 12px; bottom: 17%; width: 220px; font: 700 var(--fs-lead) var(--font); color: var(--gold-text); border-top: 1px solid var(--gold); padding-top: var(--s1); } /* 시작 바닥 문구 */
+.path { position: relative; flex: 1; height: 1px; background: var(--gold); margin-right: var(--s3); } /* 얇은 길 */
+.path i { position: absolute; top: -3px; width: 7px; height: 7px; margin-left: -3px; border-radius: 50%; background: var(--card); border: 1px solid var(--gold); } /* 작품 점 */
+#path-guest { position: absolute; bottom: 0; width: 18px; height: 34px; margin-left: -9px; transition: left .25s; } #path-guest .person { width: 18px; height: 34px; } /* 작은 관람객 */
+
+/* 게임 요소 */
+.mission { margin: 0; padding: 2px var(--s3); border: 1px solid var(--gold); background: var(--card); font: 700 var(--fs-cap) var(--font); color: var(--gold-text); } /* 미션 */
+.docent { position: fixed; right: 16px; bottom: 48px; z-index: 5; display: flex; align-items: flex-end; gap: var(--s2); max-width: min(340px, calc(100vw - 32px)); pointer-events: none; } /* 우하단 안내원 */
+.docent svg { flex: none; } /* 아이콘 */
+.bubble { margin: 0; padding: var(--s2) var(--s3); background: var(--card); border: 1px solid var(--gold); border-radius: 12px 12px 2px 12px; font-size: var(--fs-cap); } /* 말풍선 */
+.toasts { position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 15; display: flex; flex-direction: column; align-items: center; gap: var(--s2); pointer-events: none; } /* 알림 자리 */
+.toast { margin: 0; padding: var(--s2) 20px; background: var(--card); border: 2px solid var(--gold); font: 700 var(--fs-cap) var(--font); white-space: nowrap; } /* 알림 */
+.stamp { position: absolute; right: 6px; bottom: 6px; transform: rotate(-12deg); background: var(--card); border-radius: 50%; } /* 도장 */
+.key-hint { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); white-space: nowrap; padding: 2px 10px; background: var(--card); border: 1px solid var(--gold); font-size: var(--fs-cap); z-index: 2; } /* 키 안내 */
+.note-title { margin: 0 0 var(--s2); font: 700 var(--fs-title) var(--font); } /* 수첩 제목 */
+.note-rooms { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4); } /* 방별 진행 */
+.badge { border: 1px solid var(--gold); color: var(--gold-text); padding: 0 var(--s2); font-size: var(--fs-cap); font-weight: 700; } /* 배지 */
+.note-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s3); } /* 18칸 */
+.cell { display: flex; flex-direction: column; gap: var(--s1); font-size: var(--fs-cap); text-align: center; } /* 칸 */
+.cell .thumb { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--marble); border: 1px solid var(--line); } /* 그림 */
+.cell.unseen { color: var(--muted); } /* 안 본 칸 */
+.silhouette { position: absolute; inset: 22% 26%; background: var(--line); filter: blur(5px); } /* 흐린 실루엣 */
+.q { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 var(--fs-display) var(--font); } /* 물음표 */
+.cert { text-align: center; } /* 수료증 */
+.star { flex: none; } /* 별 */
+#cert { align-items: center; } /* 가운데 */
+
+/* 반복·다시 재생 버튼 줄 */
+.play-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+.play-controls .btn { margin: 0; padding: var(--s1) var(--s3); font-size: var(--fs-cap); } /* 작은 버튼 */
+.loop-btn[aria-pressed="true"] { color: var(--gold-text); } /* 켜짐 표시 */
+/* 상세 창 두 칸 */
+#modal .sheet { width: min(1120px, 100%); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: var(--s5); align-items: start; margin-top: var(--s4); } /* 왼쪽 영상, 오른쪽 자료 */
+.detail-left { position: sticky; top: 0; } /* 영상은 따라옴 */
+#modal .player.shorts { height: auto; width: 100%; max-width: 300px; } /* 세로 영상 폭 맞춤 */
+
+/* 원근: 복도와 액자 */
+.corridor { perspective: 1200px; } /* 보는 깊이 */
+.exhibit { transition: transform .2s, opacity .2s; transform-origin: 50% 40%; } /* 기울기는 부드럽게 */
+/* 가장 가까운 액자의 조명 원뿔 */
+.lamp .beam { width: 240px; left: -60px; height: calc(var(--fh) * .8); background: linear-gradient(color-mix(in srgb, var(--glow) 40%, transparent), transparent); clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%); transition: opacity .3s, transform .3s; transform-origin: top; }
+.exhibit.playing .lamp .beam { opacity: 1; transform: scaleX(1.15); filter: brightness(1.2); } /* 재생 중은 더 밝게 */
+/* 액자 안 영상 칸: 클릭은 액자가 받음 */
+.booth-layer { position: absolute; inset: 0; display: block; background: #000; pointer-events: none; }
+.booth-layer iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
+/* 설명 패널: 바닥 위 관람객 옆 */
+.info { position: absolute; z-index: 4; left: calc(64px + (100% - 128px) * .34 + 64px); bottom: 8px; width: min(400px, 36%); max-height: 28%; overflow-y: auto; padding: var(--s2) var(--s3); background: var(--card); border: 1px solid var(--gold); font-size: var(--fs-cap); }
+.info-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); margin: 0 0 var(--s1); font-size: var(--fs-body); }
+.info dl { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--s3); margin: 0; }
+.info dt { color: var(--muted); } .info dd { margin: 0; font-weight: 500; }
+.info .play-controls { justify-content: flex-start; }
+.info-end { margin: var(--s1) 0 0; color: var(--gold-text); font-weight: 700; }
+/* 우하단 소리 토글, 도슨트는 그 위 */
+.sound-btn { position: absolute; right: 12px; bottom: 8px; z-index: 5; padding: var(--s1) var(--s3); background: var(--card); border: 1px solid var(--gold); font-size: var(--fs-cap); }
+.sound-btn[aria-pressed="true"] { color: var(--gold-text); font-weight: 700; }
+body[data-view="room"] .docent { bottom: 88px; }
+
+/* 겹침 창 바탕 */
+.overlay { position: fixed; inset: 0; z-index: 10; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: var(--s6) var(--s4); background: var(--overlay); }
+/* 흰 카드 */
+.sheet { position: relative; width: min(880px, 100%); margin: auto; background: var(--card); color: var(--ink); padding: var(--s6); }
+/* 닫기 */
+.close { position: absolute; top: 8px; right: 8px; width: 40px; height: 40px; background: none; border: 0; font-size: var(--fs-display); line-height: 1; }
+/* 창 제목 */
+.proj-title, .sheet h3 { margin: 0 0 var(--s2); font-size: var(--fs-title); padding-right: 40px; }
+/* 핵심 한 줄 */
+.proj-line { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s4); margin: var(--s4) 0 var(--s2); }
+/* 마케터 한 줄 */
+.proj-marketer, .marketer { margin: 0 0 var(--s4); padding: var(--s2) var(--s4); border-left: 2px solid var(--gold); background: var(--wall); font-size: var(--fs-cap); }
+/* 영상 16:9 */
+.player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; }
+/* 쇼츠 세로 */
+.player.shorts { width: auto; max-width: 100%; height: min(60vh, 560px); aspect-ratio: 9 / 16; margin: 0 auto; }
+/* 영상 꽉 채움 */
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* 영사 창 가로 영상 크기 */
+#projector .player:not(.shorts) { width: min(100%, calc(50vh * 16 / 9)); margin: 0 auto; }
+/* 영사 창 쇼츠 크기 */
+#projector .player.shorts { height: 50vh; }
+/* 유튜브 링크 */
+.yt-link { display: inline-block; margin-top: var(--s2); font-size: var(--fs-cap); font-weight: 700; color: var(--gold-text); }
+/* 설명 글 */
+.caption { margin: var(--s2) 0 0; font-size: var(--fs-cap); color: var(--muted); }
+/* 링크 카드 */
+.linkcard { display: block; padding: var(--s6); border: 1px solid var(--line); color: var(--gold-text); font-size: var(--fs-lead); font-weight: 700; text-decoration: none; }
+/* 전시 이미지 */
+.exhibit-img { display: block; max-width: 100%; max-height: 50vh; margin: 0 auto; object-fit: contain; }
+/* 한 줄 설명 */
+.one-liner { margin: 0 0 var(--s2); font-size: var(--fs-lead); }
+/* 소제목 */
+.sheet h4 { margin: var(--s5) 0 var(--s2); font-size: var(--fs-body); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+/* 곡선 */
+.curve { display: block; width: 100%; height: auto; }
+/* 곡선 선 */
+.curve polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+/* 정점 점 */
+.curve .peak { fill: var(--ink); }
+/* 시작 점선 */
+.curve .start { stroke: var(--muted); stroke-dasharray: 4 3; }
+/* 곡선 글자 */
+.curve text { font-size: var(--fs-cap); fill: var(--muted); }
+/* 숫자 묶음 */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s2); margin: var(--s4) 0; }
+/* 숫자 칸 */
+.stat { background: var(--wall); padding: var(--s4); }
+/* 숫자 이름 */
+.stat span { display: block; font-size: var(--fs-cap); color: var(--muted); }
+/* 숫자 값 */
+.stat strong { font-size: var(--fs-lead); }
+/* 명사 묶음 */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+/* 명사 */
+.chip { background: var(--wall); padding: 0 var(--s2); font-size: var(--fs-cap); }
+/* 횟수 */
+.chip small, .comments small { margin-left: var(--s2); color: var(--muted); font-size: var(--fs-cap); }
+/* 워드클라우드 */
+.wordcloud { display: block; max-width: 100%; margin: var(--s4) auto 0; }
+/* 댓글 목록 */
+.comments { list-style: none; margin: 0; padding: 0; }
+/* 댓글 */
+.comments li { padding: var(--s2) 0; border-bottom: 1px solid var(--line); font-size: var(--fs-cap); }
+/* 한계 표시 */
+.warn { display: inline-block; margin: 0 var(--s2) var(--s2) 0; padding: 0 var(--s2); background: var(--wall); font-size: var(--fs-cap); }
+/* 아래 한 줄 출처 */
+.footer { flex: none; padding: 0 var(--s5); border-top: 1px solid var(--line); font-size: var(--fs-cap); color: var(--muted); } /* 낮은 한 줄 */
+.footer .textbtn { font-size: var(--fs-cap); padding: 6px 0; text-decoration: underline; } /* 펼치기 링크 */
+.legal { border: 1px solid var(--gold); background: var(--card); padding: var(--s2) var(--s4); margin-bottom: var(--s3); } /* 펼친 안내판 */
+.legal p { margin: var(--s1) 0; } /* 문단 */
+/* 움직임 줄이기 */
+body.reduce, body.reduce * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+/* 줄이기일 때 떠오름 끔 */
+body.reduce .exhibit:hover .art, body.reduce .exhibit:focus-visible .art, body.reduce .room-card:hover { transform: none; } /* 줄이기: 떠오름 끔 */
+/* 휴대폰 */
+@media (max-width: 600px) {
+  /* 여백 축소 */
+  .lobby, .topbar { padding-left: var(--s4); padding-right: var(--s4); }
+  /* 범례는 아랫줄 */
+  .legend { order: 3; width: 100%; margin-left: 0; }
+  /* 토글 오른쪽 */
+  #motion-btn { margin-left: auto; }
+  .corridor { left: 40px; right: 40px; } /* 버튼 자리 */
+  .note-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } /* 수첩 3칸 */
+  .docent { bottom: 44px; max-width: 230px; right: 8px; } /* 작은 안내원 */
+  .bubble { font-size: var(--fs-cap); } /* 작은 글 */
+  .doors { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s5) var(--s4); margin: var(--s4) 0 130px; } /* 문 3개 한 줄 */
+  .door-frame { height: 150px; } /* 낮은 문 */
+  .door-plate { font-size: var(--fs-cap); } /* 문패 */
+  .lobby-guest .person { width: 44px; height: 82px; } /* 작은 관람객 */
+  .guest { left: calc(40px + (100% - 80px) * .34 - 30px); width: 60px; height: 100px; } /* 복도 관람객 */
+  .hall-floor { height: 18%; } /* 바닥 */
+  .nav-arrow { width: 34px; height: 34px; } /* 작은 버튼 */
+  .nav-arrow.left { left: 3px; } .nav-arrow.right { right: 3px; } /* 가장자리 */
+  .track { gap: var(--s6); } /* 간격 축소 */
+  .exhibit.wide .art { width: calc(100vw - 100px); height: calc((100vw - 100px) / 1.5); margin: calc((var(--fh) - (100vw - 100px) / 1.5) / 2) 0; } /* 가로 액자를 화면 폭에, 눈높이 유지 */
+  .exhibit.tall .art { width: min(calc(var(--fh) * .75), calc(100vw - 120px)); } /* 세로 액자 */
+  .next-door { width: 130px; } /* 문 폭 */
+  .room-head h2 { font-size: var(--fs-title); } .room-head p { font-size: var(--fs-cap); } /* 제목 축소 */
+  /* 진행 표시 여백 */
+  .progress { padding-left: var(--s4); padding-right: var(--s4); }
+  /* 창 여백 */
+  .sheet { padding: var(--s5) var(--s4); }
+}
+
+/* 제목은 굵게 */
+h1, h2, h3, h4 { font-family: var(--font); font-weight: 700; }
+
+/* 좁은 화면: 상세 창은 위아래로 */
+@media (max-width: 800px) { .detail-grid { grid-template-columns: minmax(0, 1fr); } .detail-left { position: static; } }
+
+/* 움직임 줄이기: 원근과 흔들림 끔 */
+body.reduce .exhibit { transform: none !important; opacity: 1 !important; }
+/* 좁은 화면: 설명 패널은 아래 전체 폭 */
+@media (max-width: 600px) { .info { left: 8px; right: 8px; width: auto; bottom: 44px; max-height: 26%; font-size: var(--fs-cap); } .sound-btn { right: 8px; bottom: 6px; } .exhibit::after { display: none; } }
+/* 좁은 화면: 설명 패널 줄 간격을 줄여 반복 버튼까지 한 번에 보이게 */
+@media (max-width: 600px) { .info { max-height: 32%; line-height: 1.3; padding: 6px 10px; } .info-title { font-size: var(--fs-cap); margin-bottom: 2px; } .info .play-controls { margin-top: var(--s1); } .info .play-controls .btn { padding: 2px 10px; font-size: var(--fs-cap); } }
+
+/* ═════ 디자인 기반: 색 3개(배경·글자·황동)에서 나머지를 섞어 만듦 ═════ */
+/* 글자 크기 6단계, 간격 4px 단위 */
+:root {
+  --fs-mini: 12px; --fs-cap: 14px; --fs-body: 16px; --fs-lead: 18px; --fs-title: 22px; --fs-display: 28px; /* 표시·캡션·본문·강조·제목·표제 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; /* 간격 단위 */
+  --ease: cubic-bezier(.2, .7, .2, 1); --t-fast: .15s; --t-mid: .3s; /* 움직임 속도 */
+}
+/* 낮 (기본): 회벽, 짙은 갈색 글자, 황동 */
+:root, html[data-theme="antique"] {
+  --bg: #ECE3D2; --fg: #2B231C; --acc: #7A5A22; /* 기본 3색 */
+  --wall: var(--bg); --wall-shade: color-mix(in srgb, var(--fg) 9%, var(--bg));
+  --parchment: color-mix(in srgb, var(--bg), white 45%); --card: var(--parchment); --mat: color-mix(in srgb, var(--bg), white 30%); --marble: color-mix(in srgb, var(--fg) 6%, var(--bg));
+  --wainscot: color-mix(in srgb, var(--acc) 45%, var(--fg)); --wainscot-line: color-mix(in srgb, var(--acc) 20%, var(--fg));
+  --floor: color-mix(in srgb, var(--acc) 62%, var(--bg)); --floor-plank: color-mix(in srgb, var(--acc) 75%, var(--fg));
+  --line: color-mix(in srgb, var(--acc) 40%, var(--bg)); --gold: color-mix(in srgb, var(--acc) 85%, var(--bg)); --gold-text: var(--acc); --accent: var(--acc);
+  --ink: var(--fg); --text: var(--fg); --muted: color-mix(in srgb, var(--fg) 74%, var(--bg)); --on-wood: var(--parchment); --figure: var(--fg);
+  --burgundy: color-mix(in srgb, var(--acc) 30%, var(--fg)); --glow: color-mix(in srgb, var(--acc) 12%, white); --glow-cream: color-mix(in srgb, var(--bg), white 60%); --fade: var(--glow-cream);
+  --stone: color-mix(in srgb, var(--fg) 12%, var(--bg)); --stone-shade: color-mix(in srgb, var(--fg) 26%, var(--bg)); --tree: color-mix(in srgb, var(--acc) 20%, var(--fg)); --pave: color-mix(in srgb, var(--acc) 18%, var(--bg));
+  --sky-a: color-mix(in srgb, var(--bg), white 35%); --sky-b: color-mix(in srgb, var(--acc) 22%, var(--bg)); --cloud: color-mix(in srgb, var(--bg), white 60%);
+  --stripe: color-mix(in srgb, var(--fg) 4%, transparent); --overlay: color-mix(in srgb, var(--fg) 60%, transparent);
+  --far-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cg fill='none' stroke='%23CDBB97' stroke-width='2'%3E%3Cpath d='M70 380V150a80 80 0 0 1 160 0V380M150 70V380M70 240H230'/%3E%3C/g%3E%3Cg stroke='%23A8812F' stroke-width='2' fill='none'%3E%3Cpath d='M470 0V60'/%3E%3Cpath d='M420 96q50 30 100 0M430 80q40 24 80 0'/%3E%3C/g%3E%3Cellipse cx='470' cy='86' rx='14' ry='20' fill='%234F3826'/%3E%3Cg fill='%23FFE9B0'%3E%3Ccircle cx='420' cy='92' r='5'/%3E%3Ccircle cx='520' cy='92' r='5'/%3E%3Ccircle cx='430' cy='76' r='4'/%3E%3Ccircle cx='510' cy='76' r='4'/%3E%3C/g%3E%3C/svg%3E"); /* 창문·샹들리에 */
+  --props-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='100'%3E%3Cpath d='M60 70h36l-6 28H66z' fill='%236B4E37'/%3E%3Cpath d='M78 70C50 55 55 30 62 25c10 12 16 25 16 45c0-30 8-45 20-52c8 20-4 42-20 52' fill='%236E7448'/%3E%3Crect x='470' y='58' width='170' height='12' rx='3' fill='%236B4E37'/%3E%3Crect x='470' y='42' width='170' height='6' rx='3' fill='%236B4E37'/%3E%3Cpath d='M485 70v28M625 70v28M480 48v10M630 48v10' stroke='%23A8812F' stroke-width='3'/%3E%3C/svg%3E"); /* 벤치·화분 */
+}
+/* 밤: 같은 구조, 따뜻한 짙은 갈색 */
+html[data-theme="night"] {
+  --bg: #1F1A16; --fg: #ECE2CF; --acc: #C9A55A;
+  --wall: var(--bg); --wall-shade: #18140F; --parchment: #2A241E; --card: #2A241E; --mat: #322A22; --marble: #29221C;
+  --wainscot: #33261C; --wainscot-line: #221810; --floor: #3B2D21; --floor-plank: #2A1F17;
+  --line: #4E4536; --gold: var(--acc); --gold-text: #E0C17E; --accent: #E0C17E;
+  --ink: var(--fg); --text: #E3D8C3; --muted: #B5A992; --on-wood: var(--fg); --figure: #CFC4B0;
+  --burgundy: #3A2418; --glow: #F2D79A; --glow-cream: #F5E3B8; --fade: #120F0C;
+  --stone: #8A8174; --stone-shade: #675F54; --tree: #1A1712; --pave: #332C25; --sky-a: #14100D; --sky-b: #2E261F; --cloud: #3A3129;
+  --stripe: rgba(236, 226, 207, .03); --overlay: rgba(12, 10, 8, .72);
+  --far-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='400'%3E%3Cg fill='none' stroke='%232E3546' stroke-width='2'%3E%3Cpath d='M70 380V150a80 80 0 0 1 160 0V380M150 70V380M70 240H230'/%3E%3C/g%3E%3Cg stroke='%23C9A55A' stroke-width='2' fill='none'%3E%3Cpath d='M470 0V60'/%3E%3Cpath d='M420 96q50 30 100 0M430 80q40 24 80 0'/%3E%3C/g%3E%3Cellipse cx='470' cy='86' rx='14' ry='20' fill='%23221810'/%3E%3Cg fill='%23FFD98A'%3E%3Ccircle cx='420' cy='92' r='5'/%3E%3Ccircle cx='520' cy='92' r='5'/%3E%3Ccircle cx='430' cy='76' r='4'/%3E%3Ccircle cx='510' cy='76' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  --props-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='100'%3E%3Cpath d='M60 70h36l-6 28H66z' fill='%233A2A1E'/%3E%3Cpath d='M78 70C50 55 55 30 62 25c10 12 16 25 16 45c0-30 8-45 20-52c8 20-4 42-20 52' fill='%233F4630'/%3E%3Crect x='470' y='58' width='170' height='12' rx='3' fill='%233A2A1E'/%3E%3Crect x='470' y='42' width='170' height='6' rx='3' fill='%233A2A1E'/%3E%3Cpath d='M485 70v28M625 70v28M480 48v10M630 48v10' stroke='%23C9A55A' stroke-width='3'/%3E%3C/svg%3E");
+}
+/* 글꼴: 제목·방 이름은 세리프, 본문은 Pretendard */
+:root { --serif: "Noto Serif KR", "Nanum Myeongjo", AppleMyungjo, serif; }
+body { color: var(--text); background: var(--wall); } /* 본문 글자 */
+h1, h2, h3, .sign-text, .room-head h2, .board h2, .door-plate, .next-label, .lobby-lead, .note-title, .proj-title { font-family: var(--serif); color: var(--ink); } /* 제목 세리프 */
+.topbar, .footer { background: var(--parchment); border-color: var(--line); } /* 위·아래 띠 */
+.btn { border-color: var(--gold); color: var(--ink); } /* 황동 선 버튼 */
+.btn:hover { background: var(--wall-shade); color: var(--ink); border-color: var(--gold-text); } /* 올리면 살짝 어둡게 */
+.overlay, .board-wrap { background: var(--overlay); } /* 겹침 창 바탕 */
+.theme-switch { display: inline-flex; gap: var(--s2); font-size: var(--fs-cap); } /* 테마 버튼 묶음 */
+.theme-switch .textbtn { padding: var(--s1) var(--s2); border: 1px solid transparent; } /* 테마 버튼 */
+.theme-switch .textbtn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-text); } /* 고른 테마 */
+.entry .theme-switch { margin: 0 0 var(--s2); } /* 시작 화면 */
+.textbtn[aria-pressed="true"], .yt-link, .linkcard, .board h2, .board-mission, .mission, .badge, .info-end, .loop-btn[aria-pressed="true"], .sound-btn[aria-pressed="true"] { color: var(--gold-text); } /* 황동 글자는 짙은 색 */
+
+/* 시작 화면: 해질녘 */
+.sky-a { stop-color: var(--sky-a); } .sky-b { stop-color: var(--sky-b); } /* 하늘 */
+.f-stone { fill: var(--stone); } .f-shade { fill: var(--stone-shade); } .s-gold { stroke: var(--gold); } .s-shade { stroke: var(--stone-shade); } /* 석재와 황동 선 */
+.f-wood { fill: var(--wainscot); } .f-brass { fill: var(--gold); } .f-tree, .f-post { fill: var(--tree); } .f-pave { fill: var(--pave); } /* 목재·나무·바닥 */
+.f-glow { fill: var(--glow); opacity: .8; } .f-halo { fill: var(--glow); opacity: .25; } .f-doorlight { fill: var(--glow-cream); } .f-cloud { fill: var(--cloud); opacity: .5; } /* 빛과 구름 */
+.stars { display: none; fill: var(--glow-cream); } html[data-theme="night"] .stars { display: inline; } html[data-theme="night"] .clouds { display: none; } /* 별은 야간만 */
+#door-left { transform-box: fill-box; transform-origin: left center; } #door-right { transform-box: fill-box; transform-origin: right center; } /* 경첩 축 */
+.sign-text { font-size: 32px; font-weight: 700; fill: var(--ink); } /* 간판 */
+.entry { background: var(--sky-b); } /* 그림 밖 여백도 하늘색 */
+#facade { max-height: calc(100vh - 190px); } /* 건물이 화면 높이의 약 70% */
+.entry .subtitle { color: var(--ink); margin: var(--s2) var(--s4); } .entry .kicker { color: var(--ink); } /* 하늘 위 글자 */
+#enter-btn { height: 56px; padding: 0 40px; background: var(--wainscot); color: var(--parchment); border: 1px solid var(--wainscot); } /* 짙은 목재 버튼 */
+#enter-btn:hover, #enter-btn:focus-visible { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); } /* 올리면 황동 테두리 */
+html[data-theme="night"] #enter-btn { background: var(--gold); border-color: var(--gold); color: var(--bg); } /* 밤: 밝은 황동 바탕에 어두운 글자 */
+html[data-theme="night"] #enter-btn:hover, html[data-theme="night"] #enter-btn:focus-visible { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); } /* 밤: 올리면 밝은 테두리 */
+.lobby-lead .nowrap { white-space: nowrap; } /* 날짜가 중간에서 꺾이지 않게 */
+.fade { background: var(--fade); } /* 문이 열리면 따뜻한 크림색으로 */
+.person g { fill: var(--figure); } .person path[stroke], .person g[stroke] { stroke: var(--figure); } /* 관람객 색 */
+
+/* 로비: 회벽 + 호두나무 하부 패널 + 원목 바닥과 러너 */
+.lobby { background: repeating-linear-gradient(90deg, var(--stripe) 0 1px, transparent 1px 24px), var(--wall); }
+.lobby::before { content: ""; position: absolute; left: 0; right: 0; bottom: 24%; height: 16%; background: repeating-linear-gradient(90deg, transparent 0 118px, var(--wainscot-line) 118px 120px), var(--wainscot); border-top: 1px solid var(--gold); } /* 하부 패널 */
+.hall-floor { background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--floor-plank) 35%, transparent) 0 1px, transparent 1px 16px), var(--floor); border-top: 4px solid var(--wainscot-line); } /* 원목 바닥 */
+.hall-floor::before { content: ""; position: absolute; left: 0; right: 0; top: 34%; height: 36%; background: var(--burgundy); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); } /* 버건디 러너 */
+.door-frame { border-color: var(--gold); outline-color: var(--wall-shade); } /* 문틀 */
+.leaf-l, .leaf-r { background: var(--wainscot); border-color: var(--wainscot-line); box-shadow: inset 0 0 0 10px var(--wainscot), inset 0 0 0 11px var(--gold); } /* 호두나무 문짝 */
+.door-plate, .door-sign, .board-small, .mission { background: var(--parchment); border-color: var(--gold); color: var(--ink); } /* 양피지 문패·표지판 */
+.lock rect { fill: var(--parchment); stroke: var(--gold-text); } .lock path { stroke: var(--gold-text); } /* 자물쇠 */
+
+/* 복도: 코니스, 회벽, 하부 패널, 바닥과 러너 */
+.wall { background: repeating-linear-gradient(90deg, var(--stripe) 0 1px, transparent 1px 24px), color-mix(in srgb, var(--room) 4%, var(--wall)); } /* 옅은 세로 줄무늬 벽지 */
+.wall::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; background: var(--wall-shade); border-bottom: 1px solid var(--gold); } /* 천장 쪽 코니스 */
+.wainscot { background: repeating-linear-gradient(90deg, transparent 0 118px, var(--wainscot-line) 118px 120px), var(--wainscot); border-top: 1px solid var(--gold); } /* 호두나무 패널, 황동 몰딩 */
+.ground { background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--floor-plank) 35%, transparent) 0 1px, transparent 1px 14px), var(--floor); border-top: 6px solid var(--wainscot-line); } /* 원목 널 */
+.ground::before { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 40%; background: var(--burgundy); border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); } /* 가운데 러너 */
+.par.far { opacity: 1; background-image: var(--far-img); } /* 창문과 샹들리에 */
+.par.mid { background-image: none; } /* 벽지 줄무늬가 대신함 */
+.par.props { background-image: var(--props-img); } /* 황동·목재 벤치와 화분 */
+.floor-text { color: var(--on-wood); border-top-color: var(--gold); } /* 목재 위 글자 */
+.room-head { background: color-mix(in srgb, var(--room) 4%, var(--wall-shade)); } /* 제목 줄 */
+.person { filter: drop-shadow(0 0 1px var(--parchment)); } /* 짙은 패널 위에서도 보이게 */
+
+/* 액자: 목재 3px + 안쪽 황동 1px + 크림 매트 10px */
+.art { border: 3px solid var(--wainscot); outline: 0; padding: 10px; background: var(--mat); box-shadow: inset 0 0 0 1px var(--gold), 0 6px 12px color-mix(in srgb, var(--fg) 18%, transparent); }
+.pic { background: var(--marble); } .pic.contain { background: var(--mat); } /* 그림 칸 */
+.lamp svg * { stroke: var(--gold); } /* 놋쇠 조명 */
+.lamp .beam { background: linear-gradient(color-mix(in srgb, var(--glow) 55%, transparent), transparent); } /* 조명 원뿔 색 */
+.exhibit.near .lamp .beam { opacity: .3; } .exhibit.playing .lamp .beam { opacity: .5; } /* 가까운 액자만 은은하게 (약 0.15) */
+.plaque { background: var(--parchment); border: 1px solid var(--gold); color: var(--ink); } /* 양피지 명패 */
+.cap-name { font-family: var(--serif); color: var(--ink); } /* 명패 이름 */
+.plaque .stamp { top: -12px; right: -10px; bottom: auto; } /* 도장은 오른쪽 위 모서리 */
+.stamp circle { stroke: var(--gold); } .stamp text { fill: var(--gold-text); } .star path { stroke: var(--gold); } /* 도장·별 */
+.next-door { background: var(--wainscot); color: var(--on-wood); border-color: var(--gold); box-shadow: inset 0 0 0 8px var(--wainscot), inset 0 0 0 9px var(--gold); } /* 다음 방 문 */
+.next-door .next-label { color: var(--on-wood); } .next-door .next-name { color: var(--on-wood); opacity: .85; } /* 문 위 글자 */
+.nav-arrow { background: var(--parchment); color: var(--ink); } /* 이동 버튼 */
+.docent svg circle:first-child { fill: var(--parchment); stroke: var(--gold); } .docent svg circle:nth-child(2), .docent svg path { fill: var(--figure); } /* 도슨트 아이콘 */
+.bubble, .toast, .info, .sound-btn, .key-hint, .legal, .sheet, .board { background: var(--parchment); color: var(--text); } /* 양피지 카드 */
+.stat, .chip, .warn, .proj-marketer, .marketer { background: var(--wall); } /* 연한 칸 */
+.play-hint { background: var(--ink); color: var(--parchment); } /* 재생 안내 */
+.path i { background: var(--parchment); } /* 길 위 점 */
+
+/* 점검 1차 수정 */
+.lock path { stroke: var(--gold); } .lock rect { stroke: var(--gold); } /* 짙은 문 위에서도 자물쇠 고리가 보이게 */
+.entry { background: var(--pave); } /* 그림 아래 여백은 광장 바닥색으로 이어짐 */
+.facade-wrap { max-width: none; } /* 넓은 화면에서도 하늘이 끝까지 */
+#facade { max-height: calc(100vh - 165px); } /* 건물이 화면 높이의 약 70% */
+.entry .subtitle { margin: 6px var(--s4); } .entry .kicker { margin: var(--s1) var(--s4); } /* 아래 글 간격 축소 */
+@media (max-width: 600px) { #facade { max-height: 64vh; } } /* 휴대폰: 문 주변을 크게 */
+/* 점검 2차 수정: 야간에 흰 바탕 워드클라우드 그림이 눈부시지 않게 밝기만 낮춤 */
+html[data-theme="night"] .wordcloud { filter: brightness(.82); }
+
+/* ═════ v8 ═════ */
+/* 글꼴: 제목·방 이름·간판은 Noto Serif KR(로컬), 본문·버튼·숫자는 Pretendard */
+:root { --serif: "Noto Serif KR", AppleMyungjo, serif; }
+html[data-theme="antique"], :root { --sconce-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='40'%3E%3Cpath d='M7 2V38M2 6H12M2 34H12' stroke='%23A8812F' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='7' cy='20' r='4' fill='%23FFE9B0'/%3E%3Ccircle cx='7' cy='20' r='4' fill='none' stroke='%23A8812F'/%3E%3C/svg%3E"); } /* 작은 황동 벽등 */
+html[data-theme="night"] { --sconce-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='40'%3E%3Cpath d='M7 2V38M2 6H12M2 34H12' stroke='%23C9A55A' stroke-width='1.5' fill='none'/%3E%3Ccircle cx='7' cy='20' r='4' fill='%23FFD98A'/%3E%3Ccircle cx='7' cy='20' r='4' fill='none' stroke='%23C9A55A'/%3E%3C/svg%3E"); }
+.btn, .textbtn, .chip-i, .plaque, .cap-meta, .info, input { font-family: var(--font); } /* 본문 글꼴 */
+.cap-name { font-family: var(--font); font-weight: 700; } /* 명패 이름은 본문 글꼴 굵게 */
+h1, h2, .room-head h2, .door-plate, .sign-text, .board h2, .lobby-lead, .next-label, .note-title, .proj-title { word-break: keep-all; } /* 글자 중간 끊김 금지 */
+.cap-name, .door-sign, .chip-i, .plaque { word-break: keep-all; }
+
+/* 상단 바 48px: 왼쪽 로비로·이름, 오른쪽 수첩·설정 */
+.topbar { position: relative; min-height: 48px; height: 48px; padding: 0 var(--s4); flex-wrap: nowrap; z-index: 8; }
+.brand { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--serif); color: var(--ink); } /* 이름 */
+.top-right { display: flex; gap: var(--s4); flex: none; } /* 오른쪽 버튼 */
+.settings { position: absolute; right: 12px; top: calc(100% + 4px); width: min(320px, calc(100vw - 24px)); display: grid; gap: 10px; padding: var(--s3) var(--s4); background: var(--parchment); color: var(--text); border: 1px solid var(--gold); z-index: 12; } /* 설정 팝오버 */
+.set-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: var(--fs-cap); } .set-row > span:first-child { width: 56px; color: var(--muted); } /* 설정 줄 */
+#fx-vol { flex: 1; min-width: 100px; accent-color: var(--gold); } /* 볼륨 */
+#reset-btn { justify-self: start; } /* 초기화 */
+.settings .theme-switch .textbtn { padding: 2px var(--s2); } /* 테마 버튼 */
+
+/* 방: 제목 줄 52px, 벽 flex:1, 바닥 min(22vh,170px) */
+.room-head { min-height: 52px; padding: 6px var(--s5); } .room-head h2 { font-size: var(--fs-display); }
+.stage { --floorh: min(22vh, 170px); }
+.wall { inset: 0; } /* 벽은 전체 (아래는 패널·바닥이 덮음) */
+.wainscot { top: auto; bottom: var(--floorh); height: clamp(40px, 12%, 80px); } /* 허리 높이 패널 + 몰딩 한 줄 */
+.ground { height: var(--floorh); } /* 바닥 */
+.par.far { background-image: none; } /* 아치 잔상·벽등 곡선 팔 제거 */
+.par.mid { background-image: none; }
+.par.props { height: calc(var(--floorh) * .55); } /* 벤치·화분은 바닥 안 */
+.track { padding-top: 36px; gap: 80px; } /* 액자 줄 */
+/* 액자 사이 작은 황동 벽등 (위아래 대칭, 가로 14px) */
+.exhibit + .exhibit::before, .exhibit + .next-door::before { content: ""; position: absolute; left: -47px; top: calc(36px + var(--fh) / 2 - 56px); width: 14px; height: 40px; background: var(--sconce-img) no-repeat; pointer-events: none; }
+.next-door { position: relative; }
+.exhibit::before { top: calc(var(--fh) / 2 - 20px); } /* 액자 가운데 높이 */
+/* 가장자리 40px는 서서히 사라지게, 카드 단위로 멈춤 */
+.corridor { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent); scroll-snap-type: x proximity; }
+.exhibit { scroll-snap-align: start; } .next-door { scroll-snap-align: end; }
+/* "Enter 감상"은 액자 아래 가운데 (영상을 가리지 않음) */
+.key-hint { top: calc(100% + 3px); bottom: auto; background: var(--parchment); color: var(--ink); }
+/* 도장: 명패 오른쪽 위 모서리 32px, 글자와 겹치지 않게 오른쪽 여백 44px */
+.plaque { padding-right: 44px; } .plaque .stamp { top: -12px; right: -8px; width: 32px; height: 32px; }
+/* 설명: 한 줄 칩 막대 (바닥 바로 위, 가운데) */
+.info { left: 64px; right: 64px; width: auto; bottom: calc(var(--floorh) + 6px); height: 40px; max-height: none; padding: 0; background: none; border: 0; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; overflow: visible; z-index: 4; }
+.chip-i { flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 10px; background: var(--parchment); color: var(--ink); border: 1px solid var(--gold); font-size: var(--fs-cap); white-space: nowrap; }
+.room-chip { font-weight: 700; }
+.info .chip-controls { margin: 0; flex-wrap: nowrap; } .info .chip-controls .btn { height: 28px; padding: 0 10px; }
+/* 진행 줄: 범례(왼쪽)·위치·영상 소리 */
+.progress { height: 40px; padding: 0 var(--s4); gap: var(--s3); }
+.progress .legend { margin: 0; flex: none; gap: var(--s1) 10px; font-size: var(--fs-mini); } .progress .legend .status { font-size: var(--fs-mini); }
+.sound-btn { position: static; flex: none; height: 28px; padding: 0 10px; font-size: var(--fs-cap); }
+.floor-text { bottom: calc(var(--floorh) * .3); } /* 러너 위 글자 */
+.guest { height: min(20%, calc(var(--floorh) * .95)); } /* 관람객은 바닥 안 */
+body[data-view="room"] .docent { bottom: 52px; }
+
+/* 로비: 문을 키우고 위쪽 빈 벽을 줄임 */
+.ceiling { display: flex; justify-content: space-around; height: 52px; margin: -16px -24px var(--s1); padding: 0 10%; border-top: 12px solid var(--wall-shade); box-shadow: inset 0 1px 0 var(--gold); } /* 코니스 + 샹들리에 줄 */
+.chandelier { overflow: visible; } .c-brass { stroke: var(--gold); } .c-brass-f { fill: var(--wainscot); stroke: var(--gold); } .c-bulb { fill: var(--glow); } .c-halo { fill: var(--glow); opacity: .18; } /* 황동과 따뜻한 빛 */
+.door-frame { height: min(56vh, 420px); } /* 문 높이 */
+.doors { margin-bottom: clamp(var(--s2), 3vh, var(--s6)); }
+.door-light { transition: filter .3s; } .door-card:hover .door-light, .door-card:focus-visible .door-light { filter: brightness(1.15); } /* 안쪽이 밝아짐 */
+.door-glass { position: absolute; left: 16%; right: 16%; top: 10%; height: 26%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--glow-cream) 40%, transparent); opacity: .35; pointer-events: none; z-index: 1; } /* 문 유리창 */
+.door-glass .pic { height: 100%; } .door-glass img { object-fit: cover; }
+/* 벽에 걸린 양피지 안내판 */
+.board-small { position: relative; margin-top: 18px; padding: 6px var(--s4); background: var(--parchment); border: 1px solid var(--gold); box-shadow: inset 0 0 0 3px var(--parchment), inset 0 0 0 4px var(--gold); font: 700 var(--fs-cap) var(--serif); color: var(--ink); }
+.board-small .hang { position: absolute; left: 50%; top: -14px; width: 24px; height: 14px; margin-left: -12px; border: 1px solid var(--gold); border-bottom: 0; transform: skewX(0); clip-path: polygon(50% 0, 100% 100%, 0 100%); background: none; } /* 거는 끈 */
+
+/* 휴대폰 */
+@media (max-width: 600px) {
+  .topbar { padding: 0 var(--s3); } .top-right { gap: var(--s3); } /* 한 줄 상단 바 */
+  .room-head h2 { font-size: var(--fs-title); } .room-head p { font-size: var(--fs-cap); }
+  .info { left: 8px; right: 8px; height: auto; max-height: 64px; flex-wrap: wrap; row-gap: var(--s1); bottom: calc(var(--floorh) + 4px); } .room-chip { display: none; } /* 칩은 두 줄까지 */
+  .chip-i, .info .chip-controls .btn { height: 26px; font-size: var(--fs-cap); padding: 0 var(--s2); }
+  .progress .legend { display: none; } /* 좁은 화면에서는 범례 생략 (명패에 글자로 있음) */
+  .docent { left: 0; right: 0; bottom: 0 !important; max-width: none; padding: 6px var(--s2); background: var(--parchment); border-top: 1px solid var(--gold); } .docent .bubble { flex: 1; border: 0; padding: var(--s1); } /* 맨 아래 고정 */
+  .door-frame { height: min(24vh, 200px); } /* 2줄 문 */
+  .ceiling { height: 40px; padding: 0 4%; } .chandelier { width: 56px; height: 31px; }
+  .exhibit + .exhibit::before, .exhibit + .next-door::before { left: -23px; }
+}
+
+/* 점검 1차: 로비가 한 화면에 들어가게 */
+.ceiling { height: 44px; } /* 샹들리에 줄 낮춤 */
+.doors { margin-bottom: var(--s2); } /* 문 아래 여백 */
+.board-small { margin-top: 14px; } /* 안내판 위 여백 */
+@media (max-width: 600px) { .door-frame { height: min(20vh, 170px); } .lobby-lead { font-size: var(--fs-lead); } } /* 휴대폰: 2줄 문이 한 화면에 */
+/* 점검 2차 수정 */
+.plaque { width: 260px; max-width: none; } /* 명패 폭을 고정해 숫자가 한 줄에 */
+.floor-text { left: 48px; } /* 왼쪽 페이드에 잘리지 않게 */
+@media (max-width: 600px) { .floor-text { display: none; } .door-frame { height: min(16vh, 140px); } .plaque { width: min(260px, calc(100vw - 110px)); } } /* 휴대폰: 바닥 문구 생략, 문 조금 낮게 */
+
+/* ═════ v9 ═════ */
+/* 명패: 액자 아래 4px, 세 줄, 두 줄로 꺾이지 않고 말줄임 */
+.exhibit { gap: var(--s1); } /* 액자와 명패 사이 */
+.plaque { width: 260px; gap: 2px; padding: 6px 44px 6px var(--s3); } /* 낮은 명패 */
+.plaque .cap-name, .plaque .status, .plaque .cap-sum { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; } /* 한 줄씩 */
+.plaque .cap-sum { font-size: var(--fs-cap); color: var(--muted); } /* 한 줄 요약 */
+.plaque { transition: opacity .2s; } .plaque.cut { opacity: 0; } /* 가장자리에 걸린 명패는 숨김 */
+.key-hint { top: auto; left: auto; right: 6px; bottom: 6px; transform: none; padding: 0 6px; font-size: var(--fs-mini); } /* 명패 안 오른쪽 아래 */
+/* 로비 도슨트: 말풍선만 숨김, 아이콘은 누를 수 있음 */
+.docent svg { pointer-events: auto; cursor: pointer; }
+.docent.quiet .bubble { display: none; }
+/* 데스크톱 로비: 오른쪽 아래 모서리, 폭 180px, 최대 3줄. 문은 양옆 여백을 남김 */
+@media (min-width: 900px) {
+  body[data-view="lobby"] .docent { right: 6px; bottom: 6px; max-width: 180px; flex-direction: column; align-items: flex-end; gap: var(--s1); }
+  body[data-view="lobby"] .bubble { max-width: 180px; font-size: var(--fs-cap); line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: 6px 10px; word-break: keep-all; }
+  body[data-view="lobby"] .docent.quiet .bubble { display: none; }
+  .doors { padding: 0 184px; } /* 도슨트가 설 자리 */
+}
+@media (max-width: 600px) {
+  .lobby-guest { visibility: hidden; } /* 휴대폰 로비: 라벨을 가리는 관람객은 숨김 */
+  body[data-view="lobby"] .docent.quiet { left: auto; right: 4px; background: none; border: 0; padding: var(--s1); } /* 말이 끝나면 작은 아이콘만 */
+  body[data-view="lobby"] .docent.quiet svg { width: 32px; height: 32px; }
+  .door-frame { height: min(14vh, 118px); } /* 아래에 아이콘 자리 확보 */
+  .exhibit.wide .art { margin-bottom: 0; } /* 가로 액자도 명패가 바로 아래 */
+}
+
+/* 휴대폰: 가장자리 페이드를 좁게(16px) 해서 가운데 명패가 흐려지지 않게 */
+@media (max-width: 600px) { .corridor { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent); } }
+
+/* ═════ v10 1단계 ═════ */
+.plaque { padding-top: 6px; padding-bottom: 6px; min-height: 0; } /* 두 줄 명패 */
+.plaque .key-hint { bottom: 4px; } /* "Enter 감상"은 명패 오른쪽 아래 그대로 */
+
+/* ═════ v10 3단계: 질감·조명·미세 상호작용 ═════ */
+/* 7) 화면 전체의 아주 옅은 종이 질감 + 가장자리 비네팅 (겹침 창보다 아래) */
+.wall::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .18 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: .035; mix-blend-mode: multiply; }
+/* 하부 패널: 미세한 세로 나무결 */
+.wainscot, .lobby::before { background-image: repeating-linear-gradient(90deg, transparent 0 118px, var(--wainscot-line) 118px 120px), repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 7px, rgba(255,255,255,.03) 7px 8px, transparent 8px 13px); }
+/* 바닥: 널 폭을 다섯 가지로 섞음 */
+.ground, .hall-floor { background-image: repeating-linear-gradient(0deg, transparent 0 12px, color-mix(in srgb, var(--floor-plank) 35%, transparent) 12px 13px, transparent 13px 28px, color-mix(in srgb, var(--floor-plank) 35%, transparent) 28px 29px, transparent 29px 39px, color-mix(in srgb, var(--floor-plank) 35%, transparent) 39px 40px, transparent 40px 57px, color-mix(in srgb, var(--floor-plank) 35%, transparent) 57px 58px, transparent 58px 72px, color-mix(in srgb, var(--floor-plank) 35%, transparent) 72px 73px); }
+/* 8) 조명: 가까운 액자만 원뿔과 바닥 반사, 0.4초 페이드 */
+.lamp .beam { transition: opacity .4s; }
+.art { box-shadow: inset 0 0 0 1px var(--gold), 0 8px 12px color-mix(in srgb, var(--fg) 18%, transparent); transition: transform .2s, box-shadow .2s; } /* 접촉 그림자 (blur 12px, 0.18) */
+/* 10) 미세 상호작용 */
+.exhibit:hover .art, .exhibit:focus-visible .art { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--gold), 0 12px 18px color-mix(in srgb, var(--fg) 24%, transparent); } /* 2px 들림 + 그림자 확장 */
+.plaque { transition: border-color .2s, box-shadow .2s, opacity .2s; } .exhibit:hover .plaque, .exhibit:focus-visible .plaque { border-color: var(--gold-text); box-shadow: inset 0 0 0 1px var(--gold); } /* 명패 황동 테두리 강조 */
+button { transition: transform .1s; } button:active { transform: scale(.98); } /* 눌림 */
+.chip-i[data-tip] { position: relative; cursor: help; } /* 용어 풀이가 있는 칩 */
+.chip-i[data-tip]:hover::after, .chip-i[data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); width: max-content; max-width: 260px; white-space: normal; word-break: keep-all; padding: 6px 10px; background: var(--ink); color: var(--parchment); font-size: var(--fs-cap); line-height: 1.4; z-index: 6; pointer-events: none; } /* 풀이 말풍선 */
+/* 9) 시작 화면: 구름 60초, 가로등 4초 깜빡임, 마우스 시차 */
+body.reduce .clouds, body.reduce .lamppost { animation: none; } body.reduce .px-sky, body.reduce .px-bldg, body.reduce .px-front { transform: none !important; } /* 움직임 줄이기: 정지 */
+/* 12) 황동 2px 포커스 링 */
+button:focus-visible, a:focus-visible, [tabindex]:focus-visible, input:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+.docent svg:focus-visible { outline: 2px solid var(--gold-text); border-radius: 50%; }
+
+/* 시작 화면 테마 버튼 글자 대비 4.5:1 이상 (광장 바닥색 위) */
+.entry .theme-switch .textbtn { color: var(--ink); }
+
+/* ═════ v11 ═════ */
+/* 시작 화면: 화면 높이에 딱 맞춰 "출처·한계 보기"가 항상 맨 아래에 보이게 */
+body[data-view="entry"] { height: 100vh; height: 100dvh; overflow: hidden; } /* 시작 화면은 스크롤 없이 한 화면 */
+body[data-view="entry"] .entry { flex: 1 1 0; min-height: 0; justify-content: flex-start; } /* 남는 높이만 사용 */
+body[data-view="entry"] .facade-wrap { flex: 1 1 0; min-height: 0; width: 100%; } /* 건물은 남는 공간만큼 */
+body[data-view="entry"] #facade { width: 100%; height: 100%; max-height: none; } /* 그림이 칸에 맞춰 줄어듦 */
+body[data-view="entry"] .subtitle { margin: .8vh var(--s4); font-size: clamp(15px, 2.3vh, 18px); } /* 부제 */
+body[data-view="entry"] #enter-btn { flex: none; height: clamp(44px, 7.4vh, 56px); } /* 입장 버튼 */
+body[data-view="entry"] .kicker { margin: .6vh var(--s4); } /* 작은 안내 */
+body[data-view="entry"] .entry .theme-switch { margin: 0 0 .8vh; } /* 테마 버튼 */
+body[data-view="entry"] .footer { flex: none; max-height: 50vh; overflow-y: auto; } /* 아래 고정 줄 (펼치면 안에서 스크롤) */
+/* 액자 영상: 재생이 시작되기 전에는 투명하게 두어 뒤의 대표 썸네일이 보임 */
+.booth-layer { background: transparent; opacity: 0; transition: opacity .4s; } /* 까만 화면 대신 썸네일 */
+.booth-layer.on { opacity: 1; } /* 재생되면 부드럽게 교체 */
+
+/* ═════ v12: 되감김 방지 ═════ */
+html, body, .corridor { overscroll-behavior-x: none; } /* 가장자리에서 더 밀어도 브라우저 뒤로 가기가 안 되게 */
+.corridor { scroll-snap-type: none !important; } /* 카드 멈춤 끔 (사용자 이동을 되돌리던 원인) */
+.exhibit, .next-door { scroll-snap-align: none; } /* 멈춤 지점 없음 */
+
+/* ═════ 리디자인 3: 전시 요소 ═════ */
+/* 명패: 실제 전시 캡션처럼 왼쪽 정렬 3줄, 위에 황동 선 하나 */
+.plaque { width: 260px; gap: 2px; padding: var(--s2) 44px var(--s2) var(--s3); background: var(--parchment); border: 0; border-top: 2px solid var(--gold); box-shadow: none; text-align: left; }
+.exhibit:hover .plaque, .exhibit:focus-visible .plaque { border-color: var(--gold-text); box-shadow: none; background: var(--mat); }
+.cap-name { padding-left: 0; border-left: 0; font-size: var(--fs-body); }
+.plaque .status { font-size: var(--fs-cap); }
+.plaque .cap-sum { font-size: var(--fs-mini); color: var(--muted); }
+/* 도장: 강조색 하나, -8도 */
+.plaque .stamp { top: -14px; right: -10px; transform: rotate(-8deg); background: var(--parchment); }
+.stamp circle { stroke: var(--gold-text); } .stamp text { fill: var(--gold-text); font-weight: 700; }
+/* 액자: 그림자 하나 */
+.art { box-shadow: inset 0 0 0 1px var(--gold), 0 6px 10px color-mix(in srgb, var(--fg) 16%, transparent); }
+.exhibit:hover .art, .exhibit:focus-visible .art { transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--gold), 0 10px 14px color-mix(in srgb, var(--fg) 20%, transparent); transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease); }
+/* 재생 중에는 "재생" 표시를 숨김 (유튜브 화면의 아이콘과 겹치지 않게) */
+.exhibit.playing .play-hint { display: none; }
+.play-hint { font-size: var(--fs-mini); padding: 2px var(--s2); }
+/* 조명: 가까운 액자만, 재생 중엔 조금 더 밝게 */
+.exhibit .lamp .beam { opacity: 0; transition: opacity .4s var(--ease); transform: none; filter: none; }
+.exhibit.near .lamp .beam { opacity: .35; } .exhibit.playing .lamp .beam { opacity: .55; }
+/* 칩 막대: 통계만, 금색 테두리 대신 옅은 선 */
+.chip-i { background: var(--parchment); border: 1px solid var(--line); color: var(--ink); font-size: var(--fs-cap); }
+.room-chip { border-color: var(--gold); }
+/* 진행 줄의 영상 조작 (구간 반복·처음부터) */
+.booth-ctl { display: flex; gap: var(--s2); flex: none; }
+.booth-ctl .play-controls { margin: 0; flex-wrap: nowrap; }
+.booth-ctl .btn { height: 28px; padding: 0 var(--s3); font-size: var(--fs-mini); margin: 0; }
+.progress #path { min-width: 60px; }
+/* 상세 창: 도록 한 면처럼. 숫자는 상자 대신 가는 선 */
+.sheet { padding: var(--s6); }
+.sheet h3, .proj-title { font-family: var(--serif); font-size: var(--fs-title); }
+.sheet h4 { margin: var(--s5) 0 var(--s2); font-size: var(--fs-body); border-bottom: 1px solid var(--line); padding-bottom: var(--s2); }
+.stats { gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat { background: none; padding: var(--s3) var(--s3) var(--s3) 0; }
+.stat + .stat { border-left: 1px solid var(--line); padding-left: var(--s3); }
+.stat span { font-size: var(--fs-mini); } .stat strong { font-size: var(--fs-lead); }
+.marketer, .proj-marketer { background: none; border-left: 2px solid var(--gold-text); padding: var(--s1) 0 var(--s1) var(--s4); font-size: var(--fs-body); }
+.chip, .warn { background: var(--marble); }
+.caption { font-size: var(--fs-cap); }
+@media (max-width: 600px) {
+  .sheet { padding: var(--s5) var(--s4); }
+  .stat + .stat { border-left: 0; padding-left: 0; }
+  .booth-ctl .btn { padding: 0 var(--s2); }
+  .plaque { width: min(260px, calc(100vw - 110px)); }
+}
+
+/* ═════ 리디자인 4: 로비·입장·방 이동 ═════ */
+/* 문 4개: 문패·문·표지판 높이를 모두 같게 */
+.doors { align-items: start; }
+.door-card { width: 100%; }
+.door-plate { height: 40px; white-space: nowrap; font-size: var(--fs-cap); padding: 0 var(--s2); }
+.door-frame { width: 80%; }
+.door-sign { min-height: 52px; justify-content: center; }
+.door-card:hover .door-plate, .door-card:focus-visible .door-plate { border-color: var(--gold-text); }
+/* 로비 요약: 결론은 표제, 목표는 상자 대신 밑줄 */
+.lobby-lead { font-size: var(--fs-title); }
+.mission { border: 0; border-bottom: 1px solid var(--gold); background: none; padding: 2px 0; font-size: var(--fs-cap); }
+.board-small { box-shadow: inset 0 0 0 3px var(--parchment), inset 0 0 0 4px var(--gold); font-size: var(--fs-cap); }
+/* 방 이름 표제와 방 표시 네모 */
+.room-head h2 { font-size: var(--fs-display); }
+.room-head p { font-size: var(--fs-body); }
+.room-mark { width: 10px; height: 10px; }
+@media (max-width: 600px) { .room-head h2 { font-size: var(--fs-title); } .room-head p { font-size: var(--fs-cap); } .door-plate { height: 36px; font-size: var(--fs-mini); } }
+/* 작은 창: "자료 출처와 한계"가 항상 화면 아래에 보이게 (펼치면 안에서 스크롤) */
+.footer { position: sticky; bottom: 0; z-index: 6; background: var(--parchment); max-height: 50vh; overflow-y: auto; }
+.footer .textbtn { min-height: 32px; }
+@media (min-width: 900px) { body[data-view="lobby"] .docent { bottom: 40px; } }
+@media (max-width: 600px) { body[data-view="lobby"] .docent { bottom: 33px !important; } }
+.kicker, .subtitle, .bubble, .chip-i, .toast { word-break: keep-all; } /* 단어 중간 끊김 방지 */
+@media (max-width: 600px) { .kicker span { display: none; } } /* 휴대폰엔 키보드 안내 생략 */
+
+/* ═════ 리디자인 5: hover·focus ═════ */
+.textbtn { transition: color var(--t-fast) var(--ease); text-underline-offset: 3px; }
+.textbtn:hover { color: var(--gold-text); text-decoration: underline; }
+.btn { transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.nav-arrow { transition: background-color var(--t-fast) var(--ease); }
+.nav-arrow:not(:disabled):hover { background: var(--mat); border-color: var(--gold-text); }
+.next-door { transition: box-shadow var(--t-fast) var(--ease); }
+.next-door:hover, .next-door:focus-visible { box-shadow: inset 0 0 0 8px var(--wainscot), inset 0 0 0 9px var(--glow); }
+.yt-link:hover, .linkcard:hover { text-decoration: underline; }
+.chip-i[tabindex]:focus-visible { outline: 2px solid var(--gold-text); outline-offset: 2px; }
+#corridor:focus-visible { outline: 2px solid var(--gold-text); outline-offset: -2px; }
+
+/* ═════ 액자 비율을 영상에 맞춤 (테두리 3px + 매트 10px = 양쪽 26px를 뺀 안쪽이 정확한 비율) ═════ */
+.exhibit.wide .art { width: calc((var(--fh) - 26px) * 16 / 9 + 26px); }
+.exhibit.short .art { width: calc((var(--fh) - 26px) * 9 / 16 + 26px); }
+@media (max-width: 600px) {
+  .exhibit.wide .art { width: calc(100vw - 100px); height: calc((100vw - 126px) * 9 / 16 + 26px); margin: calc((var(--fh) - ((100vw - 126px) * 9 / 16 + 26px)) / 2) 0 0; }
+}
+
+/* ═════ 로비 문 열기: 바깥 가장자리가 축, 두 짝이 안쪽으로 ═════ */
+/* 문 안쪽: 어두운 방에서 새어 나오는 따뜻한 빛 */
+.door-light { background: radial-gradient(ellipse 60% 70% at 50% 82%, color-mix(in srgb, var(--glow) 55%, var(--gold)), transparent 72%), color-mix(in srgb, var(--wainscot-line) 45%, black); }
+/* 올리거나 고르면 안쪽으로 살짝 */
+.door-card:hover .leaf-l, .door-card:focus-visible .leaf-l { transform: rotateY(8deg); }
+.door-card:hover .leaf-r, .door-card:focus-visible .leaf-r { transform: rotateY(-8deg); }
+/* 열림: hover보다 우선하도록 선택자를 한 단계 더 구체적으로 */
+.door-card.open:not(.locked) .leaf-l { transform: rotateY(78deg); transition: transform .7s ease-out, filter .7s ease-out; filter: brightness(.75); }
+.door-card.open:not(.locked) .leaf-r { transform: rotateY(-78deg); transition: transform .7s ease-out, filter .7s ease-out; filter: brightness(.75); }
+.door-glass { transition: opacity .15s; }
+.door-card.open .door-glass { opacity: 0; }
+/* 휴대폰: 액자 사이를 좁혀, 중간에 멈춰도 양쪽 액자가 대부분 보이게 */
+@media (max-width: 600px) { .track { gap: var(--s5); } .exhibit.tall .plaque { width: 220px; } .exhibit + .exhibit::before, .exhibit + .next-door::before { left: -19px; } }
+/* 로비 상단 띠: 이름 바로 아래 작은 부제 한 줄 (띠 높이 48px는 그대로) */
+body[data-view="lobby"] .brand { line-height: 1.3; } /* 두 줄이 띠 안에 들어가게 줄 간격 줄임 */
+body[data-view="lobby"] .brand::after { content: "마케터를 위한 밈 사용 설명서"; display: block; overflow: hidden; text-overflow: ellipsis; font: 400 var(--fs-mini)/1.4 var(--font); color: var(--muted); } /* 작은 부제 */
+.door-guide { font-size: var(--fs-mini); text-align: center; word-break: keep-all; } /* 문 아래 전시실 안내 */
+.lifespan-tag { margin: var(--s1) 0 0; font-size: var(--fs-mini); color: var(--muted); } /* 수명 분류 (눈에 띄지 않게) */

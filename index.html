@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- 한국어 웹 문서임을 알림 -->
+<html lang="ko">
+<!-- 문서 정보 시작 -->
+<head>
+  <!-- 한글이 깨지지 않게 UTF-8로 읽음 -->
+  <meta charset="utf-8">
+  <!-- 휴대폰 화면 폭에 맞춰 보이게 함 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- 브라우저 탭에 보일 제목 -->
+  <title>밈 박물관 - 마케터를 위한 밈 사용 설명서</title>
+  <!-- 검색 결과·링크 미리보기에 보일 설명 -->
+  <meta name="description" content="밈 18개를 모아 지금 마케팅에 써도 되는지 전시실(전시 중 4·폐관 예정 3·전시 종료 11)로 알려주는 웹 박물관">
+  <!-- 링크를 공유할 때 보일 제목 -->
+  <meta property="og:title" content="밈 박물관 - 마케터를 위한 밈 사용 설명서">
+  <!-- 빈 아이콘을 지정해 favicon 404 오류를 없앰 -->
+  <link rel="icon" href="data:,">
+  <!-- 저장된 테마를 화면 그리기 전에 적용 (기본: 밝은 앤틱) -->
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem("theme_v7b") === "night" ? "night" : "antique"; } catch (e) { document.documentElement.dataset.theme = "antique"; }</script>
+  <!-- 디자인 파일을 불러옴 -->
+  <link rel="stylesheet" href="fonts/noto-serif-kr.css"> <!-- 제목용 세리프 글꼴 (화면 그리기를 막지 않게 나중에 적용) -->
+  <noscript><link rel="stylesheet" href="fonts/noto-serif-kr.css"></noscript> <!-- 자바스크립트가 꺼져 있을 때 -->
+  <link rel="stylesheet" href="style.css?v=r11">
+<!-- 문서 정보 끝 -->
+</head>
+<!-- 화면 내용 시작 -->
+<body>
+  <!-- 맨 위 띠 (입장한 뒤에만 보임) -->
+  <header id="topbar" class="topbar" hidden>
+    <button id="back-lobby" class="textbtn" hidden>← 로비로</button> <!-- 방 안에서만 보임 -->
+    <span id="brand" class="brand">밈 박물관</span> <!-- 로비: 박물관 이름 / 방: 방 이름 -->
+    <div class="top-right"> <!-- 오른쪽 버튼 두 개 -->
+      <button id="note-btn" class="textbtn">관람 수첩</button> <!-- 수첩 -->
+      <button id="settings-btn" class="textbtn" aria-expanded="false" aria-controls="settings">설정</button> <!-- 설정 열기 -->
+    </div>
+    <div id="settings" class="settings" role="dialog" aria-label="설정" hidden> <!-- 설정 팝오버 -->
+      <div class="set-row"><span>도슨트</span><button id="docent-btn" class="textbtn" aria-pressed="true"></button></div> <!-- 도슨트 켬/끔 -->
+      <div class="set-row"><span>움직임</span><button id="motion-btn" class="textbtn" aria-pressed="false">움직임 줄이기: 끔</button></div> <!-- 움직임 줄이기 -->
+      <div class="set-row"><span>효과음</span><button id="fx-btn" class="textbtn" aria-pressed="true">켬</button><input id="fx-vol" type="range" min="0" max="100" value="100" aria-label="효과음 볼륨"></div> <!-- 소리 켬/끔과 볼륨 -->
+      <div class="set-row"><span>테마</span><div class="theme-switch" role="group" aria-label="테마"></div></div> <!-- 밝은 앤틱 / 야간 -->
+      <button id="reset-btn" class="btn ghost">관람 기록 지우기</button> <!-- 도장·미션 지우기 -->
+    </div>
+  </header>
+
+  <!-- 시작 화면: 직접 그린 박물관 정면 -->
+  <section id="entry" class="screen entry">
+    <div class="facade-wrap"> <!-- 확대되는 장면 -->
+      <svg id="facade" viewBox="0 0 1200 640" role="img" aria-label="해질녘의 밈 박물관 정면"> <!-- 박물관 그림 -->
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky-a"/><stop offset="1" class="sky-b"/></linearGradient></defs> <!-- 하늘 색 (테마가 정함) -->
+        <g class="px-sky"> <!-- 하늘·별·구름 묶음 (마우스 시차 2px) -->
+        <rect x="-600" y="-400" width="2400" height="1000" fill="url(#sky)"/> <!-- 하늘 -->
+        <g class="stars"><circle cx="80" cy="60" r="1.5"/><circle cx="190" cy="130" r="1"/><circle cx="310" cy="40" r="1.2"/><circle cx="420" cy="110" r="1"/><circle cx="760" cy="70" r="1.4"/><circle cx="880" cy="140" r="1"/><circle cx="1010" cy="50" r="1.6"/><circle cx="1120" cy="120" r="1"/><circle cx="1170" cy="40" r="1.2"/><circle cx="140" cy="200" r="1"/><circle cx="1060" cy="210" r="1"/><circle cx="640" cy="20" r="1"/></g> <!-- 별 (야간에만 보임) -->
+        <g class="clouds"><path transform="translate(90 70) scale(1.1)" d="M0 30 Q10 8 34 14 Q46 -6 74 6 Q100 -2 112 18 Q140 18 140 34 Z" class="f-cloud"/><path transform="translate(820 40) scale(0.9)" d="M0 30 Q10 8 34 14 Q46 -6 74 6 Q100 -2 112 18 Q140 18 140 34 Z" class="f-cloud"/><path transform="translate(980 150) scale(0.7)" d="M0 30 Q10 8 34 14 Q46 -6 74 6 Q100 -2 112 18 Q140 18 140 34 Z" class="f-cloud"/></g> <!-- 얇은 구름 3개 -->
+        </g> <!-- 하늘 묶음 끝 -->
+        <rect x="-600" y="588" width="2400" height="400" class="f-pave"/> <!-- 바닥 -->
+        <g class="px-front"> <!-- 나무·가로등 묶음 (마우스 시차 8px) -->
+        <g class="tree"><rect x="74" y="470" width="12" height="120" class="f-tree"/><circle cx="80" cy="440" r="56" class="f-tree"/><circle cx="40" cy="474" r="34" class="f-tree"/><circle cx="120" cy="470" r="38" class="f-tree"/></g><g class="tree"><rect x="1114" y="470" width="12" height="120" class="f-tree"/><circle cx="1120" cy="440" r="56" class="f-tree"/><circle cx="1080" cy="474" r="34" class="f-tree"/><circle cx="1160" cy="470" r="38" class="f-tree"/></g> <!-- 나무 실루엣 -->
+        <g class="lamppost"><rect x="212" y="450" width="6" height="140" class="f-post"/><rect x="203" y="582" width="24" height="8" class="f-post"/><path d="M201 450 h28 l-6 -26 h-16 z" class="f-post"/><circle cx="215" cy="438" r="8" class="f-glow"/><circle cx="215" cy="438" r="22" class="f-halo"/></g><g class="lamppost"><rect x="982" y="450" width="6" height="140" class="f-post"/><rect x="973" y="582" width="24" height="8" class="f-post"/><path d="M971 450 h28 l-6 -26 h-16 z" class="f-post"/><circle cx="985" cy="438" r="8" class="f-glow"/><circle cx="985" cy="438" r="22" class="f-halo"/></g> <!-- 가로등 2개 -->
+        </g> <!-- 앞쪽 묶음 끝 -->
+        <g class="px-bldg"> <!-- 건물 묶음 (마우스 시차 4px) -->
+        <polygon points="262,172 600,40 938,172" class="f-stone s-gold" stroke-width="1.5"/> <!-- 삼각 지붕 -->
+        <polygon points="310,162 600,58 890,162" class="f-shade" opacity=".55"/> <!-- 지붕 안쪽 그림자 면 -->
+        <rect x="270" y="172" width="660" height="46" class="f-stone s-gold"/> <!-- 간판 띠 -->
+        <text x="600" y="205" text-anchor="middle" class="sign-text">밈 박물관</text> <!-- 간판 글 -->
+        <path d="M530 213H670" class="s-gold" stroke-width="1.5" fill="none"/> <!-- 황동 밑줄 -->
+        <rect x="290" y="218" width="620" height="314" class="f-shade"/> <!-- 기둥 뒤 벽 (그림자 면) -->
+        <rect x="355" y="300" width="40" height="120" class="f-glow s-gold"/><path d="M375 300V420M355 360H395" class="s-gold" fill="none"/><rect x="445" y="300" width="40" height="120" class="f-glow s-gold"/><path d="M465 300V420M445 360H485" class="s-gold" fill="none"/><rect x="715" y="300" width="40" height="120" class="f-glow s-gold"/><path d="M735 300V420M715 360H755" class="s-gold" fill="none"/><rect x="805" y="300" width="40" height="120" class="f-glow s-gold"/><path d="M825 300V420M805 360H845" class="s-gold" fill="none"/> <!-- 따뜻한 빛이 새는 창 4개 -->
+        <rect x="312" y="226" width="36" height="306" class="f-stone s-gold" stroke-width="1"/><rect x="306" y="216" width="48" height="12" class="f-stone s-gold"/><rect x="306" y="530" width="48" height="10" class="f-stone s-gold"/><path d="M324 232V526M336 232V526" class="s-shade" fill="none"/><rect x="402" y="226" width="36" height="306" class="f-stone s-gold" stroke-width="1"/><rect x="396" y="216" width="48" height="12" class="f-stone s-gold"/><rect x="396" y="530" width="48" height="10" class="f-stone s-gold"/><path d="M414 232V526M426 232V526" class="s-shade" fill="none"/><rect x="492" y="226" width="36" height="306" class="f-stone s-gold" stroke-width="1"/><rect x="486" y="216" width="48" height="12" class="f-stone s-gold"/><rect x="486" y="530" width="48" height="10" class="f-stone s-gold"/><path d="M504 232V526M516 232V526" class="s-shade" fill="none"/><rect x="672" y="226" width="36" height="306" class="f-stone s-gold" stroke-width="1"/><rect x="666" y="216" width="48" height="12" class="f-stone s-gold"/><rect x="666" y="530" width="48" height="10" class="f-stone s-gold"/><path d="M684 232V526M696 232V526" class="s-shade" fill="none"/><rect x="762" y="226" width="36" height="306" class="f-stone s-gold" stroke-width="1"/><rect x="756" y="216" width="48" height="12" class="f-stone s-gold"/><rect x="756" y="530" width="48" height="10" class="f-stone s-gold"/><path d="M774 232V526M786 232V526" class="s-shade" fill="none"/><rect x="852" y="226" width="36" height="306" class="f-stone s-gold" stroke-width="1"/><rect x="846" y="216" width="48" height="12" class="f-stone s-gold"/><rect x="846" y="530" width="48" height="10" class="f-stone s-gold"/><path d="M864 232V526M876 232V526" class="s-shade" fill="none"/> <!-- 기둥 6개 -->
+        <rect x="536" y="326" width="128" height="206" class="f-doorlight s-gold" stroke-width="3"/> <!-- 문 뒤의 밝은 크림색 빛 -->
+        <g id="door-left" class="leaf"><rect x="540" y="330" width="60" height="202" class="f-wood s-gold"/><rect x="550" y="344" width="40" height="78" class="s-gold" fill="none"/><rect x="550" y="436" width="40" height="80" class="s-gold" fill="none"/><circle cx="592" cy="432" r="3" class="f-brass"/></g> <!-- 왼쪽 문짝 (경첩: 왼쪽) -->
+        <g id="door-right" class="leaf"><rect x="600" y="330" width="60" height="202" class="f-wood s-gold"/><rect x="610" y="344" width="40" height="78" class="s-gold" fill="none"/><rect x="610" y="436" width="40" height="80" class="s-gold" fill="none"/><circle cx="608" cy="432" r="3" class="f-brass"/></g> <!-- 오른쪽 문짝 (경첩: 오른쪽) -->
+        <rect x="598.5" y="330" width="3" height="202" class="f-glow crack"/> <!-- 문틈으로 새는 빛 -->
+        <g class="s-gold"><rect x="262" y="532" width="676" height="18" class="f-stone"/><rect x="232" y="550" width="736" height="19" class="f-stone"/><rect x="202" y="569" width="796" height="19" class="f-stone"/></g> <!-- 계단 3단 -->
+        <path d="M262 550H938M232 569H968M202 588H998" class="s-shade" stroke-width="3" fill="none"/> <!-- 계단 그림자 -->
+        </g> <!-- 건물 묶음 끝 -->
+        <g id="walker" transform="translate(150 600)"></g> <!-- 관람객 (코드가 그림) -->
+      </svg> <!-- 그림 끝 -->
+    </div> <!-- 장면 끝 -->
+    <p id="subtitle" class="subtitle">마케터를 위한 밈 사용 설명서</p> <!-- 부제 -->
+    <button id="enter-btn" class="btn">입장</button> <!-- 입장 버튼 -->
+    <p class="kicker"><span>아무 키나 누르면 연출을 건너뜁니다</span></p> <!-- 작은 안내 -->
+    <div class="theme-switch" role="group" aria-label="테마"></div> <!-- 시작 화면에서도 테마 전환 -->
+  </section>
+
+  <!-- 로비: 정면 홀에 문 3개 -->
+  <section id="lobby" class="screen lobby" hidden>
+    <div class="hall-floor" aria-hidden="true"></div> <!-- 대리석 바닥 -->
+    <div id="hall-scene" class="hall-scene"> <!-- 확대되는 장면 -->
+      <div class="ceiling" aria-hidden="true"><svg class="chandelier" viewBox="0 0 80 44" width="80" height="44" aria-hidden="true"><path class="c-brass" d="M40 0V12M14 26Q40 40 66 26M22 20Q40 30 58 20" fill="none" stroke-width="2"/><circle class="c-halo" cx="40" cy="24" r="22"/><ellipse class="c-brass-f" cx="40" cy="22" rx="5" ry="8"/><g class="c-bulb"><circle cx="14" cy="26" r="3.5"/><circle cx="66" cy="26" r="3.5"/><circle cx="22" cy="20" r="3"/><circle cx="58" cy="20" r="3"/></g></svg><svg class="chandelier" viewBox="0 0 80 44" width="80" height="44" aria-hidden="true"><path class="c-brass" d="M40 0V12M14 26Q40 40 66 26M22 20Q40 30 58 20" fill="none" stroke-width="2"/><circle class="c-halo" cx="40" cy="24" r="22"/><ellipse class="c-brass-f" cx="40" cy="22" rx="5" ry="8"/><g class="c-bulb"><circle cx="14" cy="26" r="3.5"/><circle cx="66" cy="26" r="3.5"/><circle cx="22" cy="20" r="3"/><circle cx="58" cy="20" r="3"/></g></svg><svg class="chandelier" viewBox="0 0 80 44" width="80" height="44" aria-hidden="true"><path class="c-brass" d="M40 0V12M14 26Q40 40 66 26M22 20Q40 30 58 20" fill="none" stroke-width="2"/><circle class="c-halo" cx="40" cy="24" r="22"/><ellipse class="c-brass-f" cx="40" cy="22" rx="5" ry="8"/><g class="c-bulb"><circle cx="14" cy="26" r="3.5"/><circle cx="66" cy="26" r="3.5"/><circle cx="22" cy="20" r="3"/><circle cx="58" cy="20" r="3"/></g></svg></div> <!-- 코니스와 작은 황동 샹들리에 3개 -->
+      <div class="lobby-top"> <!-- 위쪽 요약 -->
+        <h2 id="lobby-lead" class="lobby-lead"></h2> <!-- 결론 한 줄 -->
+        <div id="lobby-counts" class="counts"></div> <!-- 신호 개수 -->
+        <p id="mission" class="mission"></p> <!-- 오늘의 미션 -->
+      </div> <!-- 요약 끝 -->
+      <button id="board-small" class="board-small"><span class="hang" aria-hidden="true"></span>관람 안내</button> <!-- 벽의 작은 안내판 -->
+      <div id="room-cards" class="doors"></div> <!-- 문 3개 -->
+      <div id="lobby-guest" class="lobby-guest" aria-hidden="true"></div> <!-- 홀의 관람객 -->
+    </div> <!-- 장면 끝 -->
+    <div id="empty-panel" class="empty-panel" role="status" hidden> <!-- 빈 방 안내 -->
+      <p>해당 밈 없음</p> <!-- 안내 문장 -->
+      <button id="empty-close" class="textbtn">닫기</button> <!-- 닫기 -->
+    </div> <!-- 안내 끝 -->
+  </section>
+
+  <!-- 방 (그 방의 밈만 있는 가로 복도) -->
+  <section id="room" class="screen room" hidden>
+    <!-- 방 제목 줄 -->
+    <div class="room-head">
+      <!-- 방 대표색 작은 네모 -->
+      <span class="room-mark" aria-hidden="true"></span>
+      <!-- 방 이름 -->
+      <h2 id="room-title"></h2>
+      <!-- 방의 뜻 -->
+      <p id="room-desc"></p>
+    <!-- 제목 줄 끝 -->
+    </div>
+    <!-- 무대: 벽, 몰딩, 바닥 위에 복도 -->
+    <div id="stage" class="stage">
+      <div class="wall" aria-hidden="true"></div> <!-- 흰 벽 -->
+      <div class="wainscot" aria-hidden="true"></div> <!-- 허리 몰딩과 대리석 하단 -->
+      <div class="ground" aria-hidden="true"></div> <!-- 바닥과 걸레받이 -->
+      <div id="layer-far" class="par far" aria-hidden="true"></div> <!-- 먼 배경: 창문 0.3배 -->
+      <div id="layer-mid" class="par mid" aria-hidden="true"></div> <!-- 벽 기둥 선 0.6배 -->
+      <div id="layer-props" class="par props" aria-hidden="true"></div> <!-- 앞 소품 1.3배 -->
+      <div id="guest" class="guest" aria-hidden="true"></div> <!-- 걷는 관람객 -->
+      <div id="info" class="info" role="status" hidden></div> <!-- 액자 앞에 섰을 때의 설명 패널 -->
+      <div id="corridor" class="corridor" tabindex="0" aria-label="전시 복도. 좌우 방향키로 이동할 수 있습니다"><div id="track" class="track"></div></div> <!-- 가로로 걷는 복도 -->
+      <button id="nav-left" class="nav-arrow left" aria-label="왼쪽으로 이동">&#9664;&#xFE0E;</button> <!-- 왼쪽 가장자리 버튼 -->
+      <button id="nav-right" class="nav-arrow right" aria-label="오른쪽으로 이동">&#9654;&#xFE0E;</button> <!-- 오른쪽 가장자리 버튼 -->
+    </div> <!-- 무대 끝 -->
+    <div class="progress"> <!-- 진행 표시: 길 위의 관람객 -->
+      <div id="legend" class="legend"></div> <!-- 신호등 범례 (작게, 왼쪽) -->
+      <span id="progress-text"></span> <!-- 몇 번째 / 전체 -->
+      <div id="path" class="path"><div id="path-dots"></div><div id="path-guest" aria-hidden="true"></div></div> <!-- 길, 작품 점, 작은 관람객 -->
+      <div id="booth-ctl" class="booth-ctl"></div> <!-- 액자 영상의 구간 반복·처음부터 (통계 칩과 따로) -->
+      <button id="sound-btn" class="sound-btn" aria-pressed="true">영상 소리 끄기</button> <!-- 액자 앞 자동재생 영상 소리 (기본 켜짐) -->
+    </div> <!-- 진행 표시 끝 -->
+  <!-- 방 끝 -->
+  </section>
+
+  <!-- 벽 안내판을 크게 본 모습 -->
+  <div id="board" class="overlay board-wrap" hidden>
+    <div id="board-sheet" class="board" role="dialog" aria-modal="true" aria-labelledby="board-title"> <!-- 금색 이중 테두리 -->
+      <h2 id="board-title">관람 안내</h2> <!-- 제목 -->
+      <div id="board-body"></div> <!-- 본문 (코드가 데이터로 채움) -->
+      <button id="board-ok" class="btn">확인</button> <!-- 닫기 -->
+    </div> <!-- 판 끝 -->
+  </div>
+  <div id="fade" class="fade" hidden></div> <!-- 흰 페이드 -->
+
+  <!-- 도슨트: 우하단 안내원과 말풍선 -->
+  <div id="docent" class="docent" role="status" hidden>
+    <p id="docent-line" class="bubble"></p> <!-- 대사 -->
+    <svg viewBox="0 0 40 40" width="40" height="40" role="button" tabindex="0" aria-label="도슨트 말 다시 보기"><circle cx="20" cy="20" r="19" fill="#fff" stroke="#B8924A"/><circle cx="20" cy="15" r="6" fill="#4A463F"/><path d="M9 33q2-11 11-11t11 11z" fill="#4A463F"/></svg> <!-- 안내원 아이콘 -->
+  </div>
+  <div id="toasts" class="toasts" role="status"></div> <!-- 알림 -->
+
+  <!-- 관람 수첩 -->
+  <div id="note" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="note-title"> <!-- 흰 카드 -->
+      <button id="note-close" class="close" aria-label="닫기">×</button> <!-- 닫기 -->
+      <h2 id="note-title" class="note-title"></h2> <!-- 관람 N / 18 -->
+      <div id="note-rooms" class="note-rooms"></div> <!-- 방별 진행 -->
+      <div id="note-grid" class="note-grid"></div> <!-- 18칸 -->
+    </div>
+  </div>
+
+  <!-- 관람 수료증 -->
+  <div id="cert" class="overlay" hidden>
+    <div class="board cert" role="dialog" aria-modal="true" aria-labelledby="cert-title"> <!-- 금색 이중 테두리 -->
+      <h2 id="cert-title">관람 수료증</h2> <!-- 제목 -->
+      <p id="cert-count"></p> <!-- 본 작품 수 -->
+      <p id="cert-line" class="board-mission"></p> <!-- 한 줄 요약 -->
+      <button id="cert-ok" class="btn">로비로</button> <!-- 로비 -->
+    </div>
+  </div>
+
+  <!-- 영사 오버레이: 액자를 누르면 영상이 열림 -->
+  <div id="projector" class="overlay" hidden>
+    <!-- 흰 카드 -->
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="영상 보기">
+      <!-- 닫기 버튼 -->
+      <button id="proj-close" class="close" aria-label="닫기">×</button>
+      <!-- 영상과 설명 자리 -->
+      <div id="proj-body"></div>
+    <!-- 카드 끝 -->
+    </div>
+  <!-- 영사 끝 -->
+  </div>
+
+  <!-- 상세 모달 -->
+  <div id="modal" class="overlay" hidden>
+    <!-- 흰 카드 -->
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <!-- 닫기 버튼 -->
+      <button id="close-btn" class="close" aria-label="닫기">×</button>
+      <!-- 상세 내용 자리 -->
+      <div id="modal-body"></div>
+    <!-- 카드 끝 -->
+    </div>
+  <!-- 상세 끝 -->
+  </div>
+
+  <!-- 아래쪽 한 줄: 누르면 출처와 한계가 펼쳐짐 -->
+  <footer id="footer" class="footer">
+    <button id="legal-btn" class="textbtn" aria-expanded="false" aria-controls="legal">자료 출처와 한계</button> <!-- 펼치기 버튼 -->
+    <div id="legal" class="legal" hidden> <!-- 펼쳐지는 안내판 -->
+      <p><strong>데이터 출처</strong> 네이버 데이터랩(검색어 트렌드), 네이버 뉴스·블로그·카페 검색, YouTube Data API</p> <!-- 출처 -->
+      <p><strong>한계</strong> 데이터랩 값은 절대 검색량이 아닌 상대값입니다 · 뉴스는 검색어당 최신 1,000건만 수집됩니다 · 인스타그램은 수집할 수 없어 링크만 둡니다 · 정점은 원본 정점일 ±14일 안의 7일 평균 기준입니다</p> <!-- 한계 -->
+      <p><strong>인용</strong> 일부 자료는 나무위키를 인용했습니다 (CC BY-NC-SA 2.0 KR)</p> <!-- 인용 -->
+    </div> <!-- 안내판 끝 -->
+  </footer>
+
+  <!-- analyze.R이 만든 밈 데이터 -->
+  <script src="museum_data.js" defer></script>
+  <!-- 화면을 움직이는 코드 -->
+  <script src="app.js?v=r12" defer></script>
+<!-- 화면 내용 끝 -->
+</body>
+<!-- 문서 끝 -->
+</html>
